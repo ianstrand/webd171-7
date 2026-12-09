@@ -1,3 +1,14 @@
+# dependencies
+node_modules/
 
+# production build (deployed via gh-pages branch)
+build/
+
+# env files (YouTube API key)
 .env
-.env
+.env.local
+.env.*.local
+
+# misc
+.DS_Store
+npm-debug.log*
