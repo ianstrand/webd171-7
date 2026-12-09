@@ -67,15 +67,32 @@ export function buildSearchRequest(query, nextPageToken, amount = 12) {
     }, null);
 }
 
-export function buildRelatedVideosRequest(videoId, amountRelatedVideos = 12) {
-  return buildApiRequest('GET',
+// YouTube removed related-video search (relatedToVideoId) from the API in 2023.
+// Instead, look up the video's title and search for videos like it.
+export async function buildRelatedVideosRequest(videoId, amountRelatedVideos = 12) {
+  const detailResponse = await buildApiRequest('GET',
+    '/youtube/v3/videos',
+    {
+      part: 'snippet',
+      id: videoId,
+    }, null);
+  const items = detailResponse.result.items;
+  const video = items && items.length ? items[0] : null;
+  const query = video ? video.snippet.title : '';
+
+  const searchResponse = await buildApiRequest('GET',
     '/youtube/v3/search',
     {
       part: 'snippet',
       type: 'video',
-      maxResults: amountRelatedVideos,
-      relatedToVideoId: videoId,
+      maxResults: amountRelatedVideos + 1,
+      q: query,
     }, null);
+  const results = searchResponse.result.items || [];
+  searchResponse.result.items = results
+    .filter(result => result.id.videoId !== videoId)
+    .slice(0, amountRelatedVideos);
+  return searchResponse;
 }
 
 /*

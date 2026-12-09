@@ -7,6 +7,7 @@ import en from 'javascript-time-ago/locale/en';
 import {getShortNumberString} from '../../services/number/number-format';
 import {getVideoDurationString} from '../../services/date/date-format';
 import {Link} from 'react-router-dom';
+import {decodeEntities} from '../../services/text/decode-entities';
 
 TimeAgo.locale(en);
 const timeAgo = new TimeAgo('en-US');
@@ -23,7 +24,7 @@ export class VideoPreview extends React.Component {
     const viewAndTimeString = VideoPreview.getFormattedViewAndTime(video);
     const horizontal = this.props.horizontal ? 'horizontal' : null;
     const expanded = this.props.expanded ? 'expanded' : null;
-    const description = this.props.expanded ? video.snippet.description : null;
+    const description = this.props.expanded ? decodeEntities(video.snippet.description) : null;
 
     return (
       <Link to={{pathname: this.props.pathname, search: this.props.search}}>
@@ -36,9 +37,9 @@ export class VideoPreview extends React.Component {
           </div>
 
           <div className='video-info'>
-            <div className={['semi-bold', 'show-max-two-lines', expanded].join(' ')}>{video.snippet.title}</div>
+            <div className={['semi-bold', 'show-max-two-lines', expanded].join(' ')}>{decodeEntities(video.snippet.title)}</div>
             <div className='video-preview-metadata-container'>
-              <div className='channel-title'>{video.snippet.channelTitle}</div>
+              <div className='channel-title'>{decodeEntities(video.snippet.channelTitle)}</div>
               <div className='view-and-time'>{viewAndTimeString}</div>
               <div className='show-max-two-lines'>{description}</div>
             </div>

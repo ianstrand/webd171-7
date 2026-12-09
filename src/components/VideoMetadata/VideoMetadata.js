@@ -2,6 +2,7 @@ import React from 'react';
 import {Divider} from "semantic-ui-react";
 import './VideoMetadata.scss';
 import {Rating} from '../Rating/Rating';
+import {decodeEntities} from '../../services/text/decode-entities';
 
 export function VideoMetadata(props) {
   if (!props.video || !props.video.statistics) {
@@ -11,7 +12,7 @@ export function VideoMetadata(props) {
 
   return (
     <div className='video-metadata'>
-      <h3>{props.video.snippet.title}</h3>
+      <h3>{decodeEntities(props.video.snippet.title)}</h3>
       <div className='video-stats'>
         <span>{viewCount} views</span>
         <div className='video-actions' >
